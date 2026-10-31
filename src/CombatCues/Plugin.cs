@@ -29,7 +29,7 @@ public class Plugin : BaseUnityPlugin
     private void Awake()
     {
         Log = Logger;
-        Enabled = Config.Bind("General", "Enabled", true, "Shows parry and roll cues for incoming projectiles.");
+        Enabled = Config.Bind("General", "Enabled", true, "Shows parry and roll cues for incoming projectiles and melee swings.");
 
         ReactionMs = Config.Bind("Timing", "ReactionMs", 300f,
             new ConfigDescription("Your reaction time to the cue, in ms. The cue fires this much earlier so your " +
@@ -61,6 +61,7 @@ public class Plugin : BaseUnityPlugin
     {
         Player p = Player.m_localPlayer;
         Threats.Tick(p);
+        Melee.Tick(p);
         Cue.Tick(p);
         Dodges.Tick(p);
     }

@@ -9,9 +9,11 @@ A client-side Valheim mod that tells you when to parry or roll. It never blocks 
 - The pulse comes early by your reaction time (300 ms to start), plus half the 0.25 s parry window, or plus the delay before a roll turns invincible. That way a late press still lands inside the game's window.
 - The mod learns your real reaction time from how fast you block or roll after each pulse, and measures the roll's invincibility delay from your own rolls.
 
-For now it covers projectiles: greydwarf rocks, arrows, spears, and area attacks such as bombs and Yagluth's meteors. An area attack that will land with you inside its blast always asks for a roll. Melee attacks aren't covered yet; the timing log below collects what's needed to add them.
+It covers projectiles: greydwarf rocks, arrows, spears, and area attacks such as bombs and Yagluth's meteors. An area attack that will land with you inside its blast always asks for a roll.
 
-Parry needs a shield with a parry bonus and a blockable projectile. Otherwise the cue asks for a roll, if the projectile can be dodged.
+It also covers melee swings aimed at you whose wind-up the timing log has measured: Seeker claws, slam, flying slam and pincers, Seeker Brood pincers, Goblin longsword, Greydwarf, Blob, Skeleton, Bjorn swipe and Deathsquito. Each swing lands a fixed time after it starts, so the cue counts down from the swing's start and drops if the swing is interrupted. A swing faster than your reaction time (Deathsquito) pulses right away.
+
+Parry needs a shield with a parry bonus and a blockable projectile or swing. Otherwise the cue asks for a roll, if the projectile can be dodged.
 
 ## Timing log
 
@@ -20,13 +22,13 @@ With `TimingLog = true` the mod appends events to `BepInEx/CombatCues/timings.cs
 | Event | Actor | a / b / c |
 |---|---|---|
 | `enemy_attack` | creature prefab | distance to you; detail has the attack animation |
-| `player_hit` | attacker prefab | seconds since that attacker's last attack start (melee wind-up) / block timer if blocking / for projectiles, hit time minus predicted hit time, else time since the last pulse |
+| `player_hit` | attacker prefab | seconds since that attacker's attack start, if under 3 s (melee wind-up) / block timer if blocking / for projectiles, hit time minus that projectile's predicted hit time, else time since the last pulse |
 | `threat` | projectile prefab | predicted seconds to hit / speed / distance |
-| `cue_now` | projectile prefab | seconds left at the pulse / lead used / reaction used |
+| `cue_now` | projectile prefab, or creature and swing | seconds left at the pulse / lead used / reaction used |
 | `reaction` | | your measured reaction / the running average |
 | `dodge_press`, `dodge_invuln_start`, `dodge_invuln_end` | | roll input to invincibility / running average; invincibility length |
 
-`player_hit` also records whether you were blocking, rolling or invincible when the hit landed.
+`player_hit` detail starts with the hit type and main damage type (`EnemyHit Blunt`, `Burning Fire`, ...), so lingering damage is told apart from swings and projectiles. It also records whether you were blocking, rolling or invincible when the hit landed and, for projectiles, `proj=<prefab>` of the projectile it was matched to.
 
 ## Install
 

@@ -5,10 +5,10 @@ using UnityEngine;
 
 namespace CombatCues;
 
-/// <summary>An incoming projectile and when it lands on the player.</summary>
+/// <summary>An incoming projectile or melee swing and when it lands on the player.</summary>
 internal struct Threat
 {
-    public Projectile Source;
+    public object Source;   // The Projectile, or the Attack for a melee swing.
     public string Prefab;
     public float HitTime;   // Time.time at which it reaches the player (or explodes around them).
     public CueAction Action;
@@ -27,6 +27,7 @@ internal static class Threats
     private const float AreaMargin = 0.5f;
     private const float MaxLookAhead = 6f;
     private const float PathSpacing = 1f;
+    private const float MatchWindow = 1.5f;
 
     private static readonly AccessTools.FieldRef<Projectile, Vector3> Vel = AccessTools.FieldRefAccess<Projectile, Vector3>("m_vel");
     private static readonly AccessTools.FieldRef<Projectile, Character> Owner = AccessTools.FieldRefAccess<Projectile, Character>("m_owner");
@@ -37,14 +38,21 @@ internal static class Threats
     private static readonly List<Projectile> _dead = new();
     private static readonly Dictionary<Projectile, (Vector3 Pos, float Time)> _last = new();
     private static readonly HashSet<Projectile> _logged = new();
+    private static readonly Dictionary<Projectile, Prediction> _predicted = new();
+    private static readonly List<Prediction> _ended = new();
     private static readonly Dictionary<string, float> _blast = new();
     private static readonly List<(V3 P, float T)> _path = new();
     private static int _groundMask;
 
     internal static Threat? Soonest { get; private set; }
 
-    /// <summary>Predicted hit time of the last projectile flagged as a threat, for comparing with real hits.</summary>
-    internal static float LastPredictedHit { get; private set; } = -1f;
+    /// <summary>The latest predicted hit of a projectile, kept a while after it is gone to match the real hit.</summary>
+    private struct Prediction
+    {
+        public Character Owner;
+        public string Prefab;
+        public float HitTime;
+    }
 
     private static void Postfix(Projectile __instance) => _live.Add(__instance);
 
@@ -73,15 +81,54 @@ internal static class Threats
                 continue;
 
             float hitTime = now + t;
+            string prefab = Utils.GetPrefabName(proj.gameObject);
+            _predicted[proj] = new Prediction { Owner = Owner(proj), Prefab = prefab, HitTime = hitTime };
             if (Soonest == null || hitTime < Soonest.Value.HitTime)
-                Soonest = new Threat { Source = proj, Prefab = Utils.GetPrefabName(proj.gameObject), HitTime = hitTime, Action = action, Area = area };
+                Soonest = new Threat { Source = proj, Prefab = prefab, HitTime = hitTime, Action = action, Area = area };
             if (_logged.Add(proj))
             {
-                LastPredictedHit = hitTime;
                 CombatLog.Write("threat", Utils.GetPrefabName(proj.gameObject), action + (area ? " area" : ""), t, vel.magnitude,
                     Vector3.Distance(pos, p.GetCenterPoint()));
             }
         }
+    }
+
+    /// <summary>
+    /// Takes the prediction of the attacker's projectile whose predicted hit is closest to now, within
+    /// MatchWindow, so each real hit is compared with the projectile that caused it.
+    /// </summary>
+    internal static bool TakePrediction(Character attacker, float now, out string prefab, out float hitTime)
+    {
+        prefab = null;
+        hitTime = float.NaN;
+        if (attacker == null)
+            return false;
+        Projectile bestLive = null;
+        int bestEnded = -1;
+        float bestGap = MatchWindow;
+        foreach (var kv in _predicted)
+            if (kv.Value.Owner == attacker && Mathf.Abs(now - kv.Value.HitTime) < bestGap)
+                (bestLive, bestGap) = (kv.Key, Mathf.Abs(now - kv.Value.HitTime));
+        for (int i = 0; i < _ended.Count; i++)
+            if (_ended[i].Owner == attacker && Mathf.Abs(now - _ended[i].HitTime) < bestGap)
+                (bestLive, bestEnded, bestGap) = (null, i, Mathf.Abs(now - _ended[i].HitTime));
+
+        Prediction best;
+        if (bestEnded >= 0)
+        {
+            best = _ended[bestEnded];
+            _ended.RemoveAt(bestEnded);
+        }
+        else if (bestLive is not null)
+        {
+            best = _predicted[bestLive];
+            _predicted.Remove(bestLive);
+        }
+        else
+            return false;
+        prefab = best.Prefab;
+        hitTime = best.HitTime;
+        return true;
     }
 
     /// <summary>The projectile's own velocity where this client simulates it; else measured from movement.</summary>
@@ -130,10 +177,15 @@ internal static class Threats
     {
         if (area)
             return CueAction.Roll; // Blast damage comes from the explosion, not the projectile: get out of it.
+        return Choose(p, proj.m_blockable, proj.m_dodgeable);
+    }
+
+    internal static CueAction Choose(Player p, bool blockable, bool dodgeable)
+    {
         ItemDrop.ItemData shield = CurrentBlocker(p);
-        if (proj.m_blockable && shield != null && shield.m_shared.m_timedBlockBonus > 1f)
+        if (blockable && shield != null && shield.m_shared.m_timedBlockBonus > 1f)
             return CueAction.Parry;
-        return proj.m_dodgeable ? CueAction.Roll : CueAction.None;
+        return dodgeable ? CueAction.Roll : CueAction.None;
     }
 
     private static float BlastRadius(Projectile proj)
@@ -177,8 +229,12 @@ internal static class Threats
             _live.Remove(proj);
             _last.Remove(proj);
             _logged.Remove(proj);
+            if (_predicted.TryGetValue(proj, out Prediction last))
+                _ended.Add(last);
+            _predicted.Remove(proj);
         }
         _dead.Clear();
+        _ended.RemoveAll(e => Time.time - e.HitTime > MatchWindow);
     }
 
     private static int GroundMask => _groundMask != 0 ? _groundMask

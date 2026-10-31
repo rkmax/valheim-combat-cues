@@ -3,8 +3,9 @@ using UnityEngine;
 namespace CombatCues;
 
 /// <summary>
-/// Decides what the icon shows for the soonest threat: a dim warning, then the "now" pulse early enough
-/// for the player's reaction time. Learns that reaction time from how fast they block or roll after a pulse.
+/// Decides what the icon shows for the soonest threat, projectile or melee swing: a dim warning, then the
+/// "now" pulse early enough for the player's reaction time. Learns that reaction time from how fast they
+/// block or roll after a pulse.
 /// </summary>
 internal static class Cue
 {
@@ -18,13 +19,15 @@ internal static class Cue
     internal static CueAction Action { get; private set; }
     internal static float FlashTime { get; private set; } = -1f;
     private static CueAction _flashAction;
-    private static Projectile _flashSource;
+    private static object _flashSource;
 
     internal static float Reaction => (_reaction ??= new ReactionTracker(Plugin.ReactionMs.Value / 1000f)).Value;
 
     internal static void Tick(Player p)
     {
         Threat? threat = Threats.Soonest;
+        if (Melee.Soonest is Threat swing && (threat == null || swing.HitTime < threat.Value.HitTime))
+            threat = swing;
         CuePhase phase = CuePhase.None;
         if (threat != null && p != null)
         {
