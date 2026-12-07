@@ -41,7 +41,7 @@ Download `CombatCues-<version>.zip` from [Releases](../../releases), then:
 | `IconSize` | 30 | Icon size in pixels at 1080p |
 | `ShowDirection` | true | Shows the pointer toward the threat on the icon |
 | `ParryColor` / `RollColor` | cyan / violet | Cue colours |
-| `TimingLog` | true | Writes attack and reaction times to `BepInEx/CombatCues/timings.csv`, used to tune the cues |
+| `TimingLog` | false | Writes attack and reaction times to `BepInEx/CombatCues/timings.csv`, used to tune the cues; it grows without limit, so turn it on only while tuning |
 
 ## Build
 
@@ -49,6 +49,8 @@ Download `CombatCues-<version>.zip` from [Releases](../../releases), then:
 dotnet build src/CombatCues -c Release -p:Deploy=true   # close the game first
 dotnet test tests/CombatCues.Tests
 ```
+
+Valheim installed somewhere else: add `-p:ValheimDir=<path to Valheim>`. `scripts/package.sh` needs bash (Linux, macOS or WSL).
 
 ## More mods
 

@@ -11,7 +11,7 @@ public class Plugin : BaseUnityPlugin
 {
     public const string Guid = "rkmax.combatcues";
     public const string Name = "CombatCues";
-    public const string Version = "1.0.0";
+    public const string Version = "1.0.1";
 
     internal static ManualLogSource Log;
 
@@ -53,7 +53,7 @@ public class Plugin : BaseUnityPlugin
         ParryColor = Config.Bind("Icon", "ParryColor", new Color(0.27f, 0.86f, 0.94f, 1f), "Colour of the parry cue.");
         RollColor = Config.Bind("Icon", "RollColor", new Color(0.72f, 0.47f, 1f, 1f), "Colour of the roll cue.");
 
-        TimingLog = Config.Bind("Debug", "TimingLog", true,
+        TimingLog = Config.Bind("Debug", "TimingLog", false,
             "Writes combat timing events to BepInEx/CombatCues/timings.csv: enemy attacks, hits on you, cues, " +
             "your blocks and rolls, roll invincibility.");
 
