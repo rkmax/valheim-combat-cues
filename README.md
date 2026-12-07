@@ -19,7 +19,12 @@ Without a shield that can parry, or against an attack you can't block, the cue a
 
 ## Install
 
-Only you need it, nothing on the server. Needs [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/). Put `CombatCues.dll` in `BepInEx/plugins`.
+Only you need it, nothing on the server. Needs [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/).
+
+Download `CombatCues-<version>.zip` from [Releases](../../releases), then:
+
+- **r2modman / Thunderstore Mod Manager:** Settings > Import local mod, pick the zip.
+- **Manual:** copy `plugins/CombatCues.dll` from the zip into `BepInEx/plugins` of your Valheim folder.
 
 ## Configuration
 
