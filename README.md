@@ -48,3 +48,7 @@ dotnet test tests/CombatCues.Tests
 ## Credits
 
 Original mod: made from scratch, not based on or inspired by any other mod.
+
+## License
+
+[MIT](LICENSE)
