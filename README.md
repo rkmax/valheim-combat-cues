@@ -66,3 +66,7 @@ dotnet test tests/CombatCues.Tests
 ```
 
 The tests cover the Unity-free parts: projectile flight and time to impact, cue timing, and reaction tracking.
+
+## Credits
+
+Original mod. Written from scratch against Valheim's own code; not based on or inspired by another mod.
