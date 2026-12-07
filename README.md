@@ -50,6 +50,10 @@ dotnet build src/CombatCues -c Release -p:Deploy=true   # close the game first
 dotnet test tests/CombatCues.Tests
 ```
 
+## More mods
+
+Part of [NO fun mods](https://rkmax.github.io/valheim-no-fun-mods/), the index of my Valheim mods: each one removes something the game makes you suffer.
+
 ## Credits
 
 Original mod: made from scratch, not based on or inspired by any other mod.
