@@ -1,0 +1,9 @@
+{
+  "name": "CombatCues",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/rkmax/valheim-combat-cues",
+  "description": "Tells you when to parry or roll. An icon above your character's head flashes early enough for you to react in time. It never blocks or rolls for you.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2351"
+  ]
+}
