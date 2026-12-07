@@ -22,6 +22,7 @@ public class Plugin : BaseUnityPlugin
     internal static ConfigEntry<float> WarnSeconds;
     internal static ConfigEntry<float> PulseMs;
     internal static ConfigEntry<float> IconSize;
+    internal static ConfigEntry<bool> ShowDirection;
     internal static ConfigEntry<Color> ParryColor;
     internal static ConfigEntry<Color> RollColor;
     internal static ConfigEntry<bool> TimingLog;
@@ -47,6 +48,8 @@ public class Plugin : BaseUnityPlugin
         IconSize = Config.Bind("Icon", "IconSize", 30f,
             new ConfigDescription("Icon size in pixels at 1080p; follows the game's GUI scale.",
                 new AcceptableValueRange<float>(12f, 80f)));
+        ShowDirection = Config.Bind("Icon", "ShowDirection", true,
+            "Shows a small pointer on the icon's edge toward where the threat comes from, relative to the camera.");
         ParryColor = Config.Bind("Icon", "ParryColor", new Color(0.27f, 0.86f, 0.94f, 1f), "Colour of the parry cue.");
         RollColor = Config.Bind("Icon", "RollColor", new Color(0.72f, 0.47f, 1f, 1f), "Colour of the roll cue.");
 

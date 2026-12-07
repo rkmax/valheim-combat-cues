@@ -17,6 +17,8 @@ internal static class Cue
 
     internal static CuePhase Phase { get; private set; }
     internal static CueAction Action { get; private set; }
+    /// <summary>The threat the icon is currently for.</summary>
+    internal static Threat? Current { get; private set; }
     internal static float FlashTime { get; private set; } = -1f;
     private static CueAction _flashAction;
     private static object _flashSource;
@@ -44,6 +46,7 @@ internal static class Cue
             }
         }
         Phase = phase;
+        Current = phase == CuePhase.None ? null : threat;
         WatchAnswer(p);
     }
 

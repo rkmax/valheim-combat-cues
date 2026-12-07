@@ -47,6 +47,7 @@ internal static class Melee
         _swings[character] = (attack, new Threat
         {
             Source = attack,
+            Attacker = character,
             Prefab = $"{prefab} {attack.m_attackAnimation}",
             HitTime = Time.time + windUp,
             Action = action,

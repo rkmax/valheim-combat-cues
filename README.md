@@ -13,6 +13,8 @@ It covers projectiles: greydwarf rocks, arrows, spears, and area attacks such as
 
 It also covers melee swings aimed at you whose wind-up the timing log has measured: Seeker claws, slam, flying slam and pincers, Seeker Brood pincers, Goblin longsword, Greydwarf, Blob, Skeleton, Bjorn swipe and Deathsquito. Each swing lands a fixed time after it starts, so the cue counts down from the swing's start and drops if the swing is interrupted. A swing faster than your reaction time (Deathsquito) pulses right away.
 
+With `ShowDirection` on (the default), a small white pointer on the icon's edge shows where the threat comes from, relative to the camera: it points up for a threat ahead and down for one behind you. It follows the attacker or the incoming projectile the cue is for, and hides for an attack from straight above.
+
 Parry needs a shield with a parry bonus and a blockable projectile or swing. Otherwise the cue asks for a roll, if the projectile can be dodged.
 
 ## Timing log
@@ -53,6 +55,7 @@ This copies `CombatCues.dll` to `BepInEx/plugins` of the default Steam install; 
 | `WarnSeconds` | 1 | How long the dim warning shows before the pulse |
 | `PulseMs` | 120 | Length of the pulse |
 | `IconSize` | 30 | Icon size in pixels at 1080p |
+| `ShowDirection` | true | Shows the pointer toward the threat on the icon |
 | `ParryColor` / `RollColor` | cyan / violet | Cue colours |
 | `TimingLog` | true | Writes the timing log |
 

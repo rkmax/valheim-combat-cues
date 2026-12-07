@@ -13,6 +13,7 @@ internal struct Threat
     public float HitTime;   // Time.time at which it reaches the player (or explodes around them).
     public CueAction Action;
     public bool Area;
+    public Character Attacker; // The creature swinging, for a melee swing.
 }
 
 /// <summary>
